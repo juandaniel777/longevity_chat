@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longevity AI — Health Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #050810;
+  --bg2:       #090d1a;
+  --surface:   #0d1226;
+  --surface2:  #111830;
+  --border:    #1a2240;
+  --border2:   #243060;
+  --teal:      #00e5a0;
+  --teal-dim:  #00b87e;
+  --cyan:      #38d9f5;
+  --amber:     #ffb830;
+  --purple:    #9d8fff;
+  --red:       #ff6b6b;
+  --white:     #eef2ff;
+  --muted:     #5a6a90;
+  --muted2:    #3a4a6a;
+  --font-main: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-main);
+  overflow: hidden;
+}
+
+/* ── GRAIN OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+
+/* ── LAYOUT ── */
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  grid-template-rows: 56px 1fr;
+  height: 100vh;
+  gap: 0;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  position: relative;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+.logo-mark {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--teal), var(--cyan));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  color: #050810;
+  font-weight: 800;
+}
+
+.logo span { color: var(--teal); }
+
+.topbar-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill {
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pill:hover { border-color: var(--teal); color: var(--teal); }
+.pill.active { background: rgba(0,229,160,0.1); border-color: var(--teal); color: var(--teal); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideIn 0.5s ease both;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.sidebar-section {
+  padding: 20px 16px 12px;
+}
+
+.sidebar-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.new-chat-btn {
+  width: 100%;
+  padding: 9px 14px;
+  background: rgba(0,229,160,0.08);
+  border: 1px solid rgba(0,229,160,0.2);
+  border-radius: 8px;
+  color: var(--teal);
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  letter-spacing: -0.01em;
+}
+
+.new-chat-btn:hover {
+  background: rgba(0,229,160,0.14);
+  border-color: var(--teal);
+}
+
+.new-chat-btn .plus {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  background: var(--teal);
+  color: #050810;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0 16px;
+}
+
+.chat-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.history-item {
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-bottom: 2px;
+}
+
+.history-item:hover { background: var(--surface); }
+.history-item.active { background: var(--surface2); border-left: 2px solid var(--teal); padding-left: 10px; }
+
+.history-title {
+  font-size: 12.5px;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+
+.history-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Patient badge */
+.patient-badge {
+  margin: 12px 16px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.patient-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+
+.patient-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.patient-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.tag {
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  background: rgba(0,229,160,0.08);
+  border: 1px solid rgba(0,229,160,0.2);
+  color: var(--teal);
+}
+
+.tag.cyan { background: rgba(56,217,245,0.08); border-color: rgba(56,217,245,0.2); color: var(--cyan); }
+.tag.amber { background: rgba(255,184,48,0.08); border-color: rgba(255,184,48,0.2); color: var(--amber); }
+.tag.purple { background: rgba(157,143,255,0.08); border-color: rgba(157,143,255,0.2); color: var(--purple); }
+
+/* ── CHAT MAIN ── */
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Grid background */
+.chat-main::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(26,34,64,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,34,64,0.4) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+  position: relative;
+  z-index: 1;
+}
+
+/* Empty state */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 40px;
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.empty-icon {
+  width: 64px; height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(0,229,160,0.12), rgba(56,217,245,0.08));
+  border: 1px solid rgba(0,229,160,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.empty-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.empty-title span { color: var(--teal); }
+
+.empty-sub {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 360px;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 8px;
+}
+
+.suggestion {
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  line-height: 1.4;
+}
+
+.suggestion:hover {
+  border-color: var(--teal);
+  color: var(--white);
+  background: var(--surface2);
+}
+
+.suggestion strong {
+  display: block;
+  color: var(--white);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+/* ── MESSAGES ── */
+.msg {
+  display: flex;
+  gap: 12px;
+  max-width: 780px;
+  animation: msgIn 0.3s ease both;
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+
+.avatar.ai {
+  background: linear-gradient(135deg, var(--teal), var(--cyan));
+  color: #050810;
+}
+
+.avatar.user {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+}
+
+.bubble {
+  padding: 13px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: calc(100% - 44px);
+}
+
+.msg.ai .bubble {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--white);
+  border-top-left-radius: 4px;
+}
+
+.msg.user .bubble {
+  background: rgba(0,229,160,0.1);
+  border: 1px solid rgba(0,229,160,0.2);
+  color: var(--white);
+  border-top-right-radius: 4px;
+}
+
+.bubble p + p { margin-top: 8px; }
+
+/* Metric chips inside messages */
+.metric-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.metric-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  border: 1px solid;
+}
+
+.metric-chip.green  { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.25); color: var(--teal); }
+.metric-chip.red    { background: rgba(255,107,107,0.08); border-color: rgba(255,107,107,0.25); color: var(--red); }
+.metric-chip.amber  { background: rgba(255,184,48,0.08); border-color: rgba(255,184,48,0.25); color: var(--amber); }
+.metric-chip.cyan   { background: rgba(56,217,245,0.08); border-color: rgba(56,217,245,0.25); color: var(--cyan); }
+
+.metric-chip .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Typing indicator */
+.typing {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.typing span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: bounce 1.2s ease infinite;
+}
+
+.typing span:nth-child(2) { animation-delay: 0.15s; }
+.typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+
+/* ── INPUT AREA ── */
+.input-area {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border);
+  position: relative;
+  z-index: 1;
+  background: rgba(5,8,16,0.8);
+  backdrop-filter: blur(12px);
+}
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 10px 12px 10px 16px;
+  transition: border-color 0.2s;
+}
+
+.input-row:focus-within {
+  border-color: rgba(0,229,160,0.4);
+  box-shadow: 0 0 0 3px rgba(0,229,160,0.06);
+}
+
+.chat-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  max-height: 140px;
+  min-height: 24px;
+  scrollbar-width: none;
+}
+
+.chat-input::placeholder { color: var(--muted2); }
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border2);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover { border-color: var(--border2); color: var(--white); background: var(--surface2); }
+
+.send-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--teal);
+  border: none;
+  color: #050810;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.send-btn:hover { background: var(--teal-dim); transform: scale(1.05); }
+.send-btn:active { transform: scale(0.96); }
+
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.input-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.model-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.model-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideInRight 0.5s ease both;
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px;
+}
+
+.panel-tab {
+  flex: 1;
+  padding: 12px 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.04em;
+}
+
+.panel-tab:hover { color: var(--white); }
+.panel-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+/* SHAP bars */
+.shap-title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.shap-row {
+  margin-bottom: 12px;
+}
+
+.shap-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  color: var(--white);
+}
+
+.shap-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.shap-val.pos { color: var(--red); }
+.shap-val.neg { color: var(--teal); }
+
+.shap-bar-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.shap-bar {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 1s cubic-bezier(.4,0,.2,1);
+}
+
+.shap-bar.pos { background: linear-gradient(90deg, var(--red), #ff9b9b); }
+.shap-bar.neg { background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+
+/* Vitals */
+.vitals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.vital-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.vital-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.vital-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.vital-unit {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  margin-left: 2px;
+}
+
+.vital-delta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.vital-delta.up { color: var(--red); }
+.vital-delta.down { color: var(--teal); }
+.vital-delta.neutral { color: var(--muted); }
+
+/* Risk gauge */
+.risk-section { margin-bottom: 16px; }
+
+.risk-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.risk-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.risk-name {
+  font-size: 12px;
+  color: var(--white);
+  width: 100px;
+  flex-shrink: 0;
+}
+
+.risk-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.risk-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+
+.risk-pct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Bio age display */
+.bioage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.bioage-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.bioage-val {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--teal);
+}
+
+.bioage-unit {
+  font-size: 14px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.bioage-compare {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  font-family: var(--font-mono);
+}
+
+.bioage-compare strong { color: var(--teal); }
+
+/* ── SCROLLBAR STYLES ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">L</div>
+      Longevity<span>AI</span>
+    </div>
+    <div class="topbar-center">
+      <div class="status-dot"></div>
+      <span class="status-text">PIPELINE ACTIVE · 5 MODELS LOADED · HIPAA COMPLIANT</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="pill active" onclick="togglePanel('shap')">SHAP</button>
+      <button class="pill" onclick="togglePanel('vitals')">Vitals</button>
+      <button class="pill" onclick="togglePanel('risk')">Risk</button>
+      <button class="pill">Export</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Session</div>
+      <button class="new-chat-btn" onclick="newChat()">
+        <div class="plus">+</div>
+        New Analysis
+      </button>
+    </div>
+
+    <div class="patient-badge">
+      <div class="patient-name">Patient #CO-2847</div>
+      <div class="patient-meta">
+        Male · 52 yrs · Bogotá, Colombia<br>
+        Last scan: 2 days ago
+      </div>
+      <div class="patient-tags">
+        <span class="tag">MRI ✓</span>
+        <span class="tag cyan">CAC ✓</span>
+        <span class="tag amber">Blood ✓</span>
+        <span class="tag purple">Genomic</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chat-history">
+      <div class="sidebar-label" style="padding: 12px 6px 6px;">History</div>
+
+      <div class="history-item active">
+        <div class="history-title">Cardiovascular risk analysis</div>
+        <div class="history-meta">Today · 14 messages</div>
+      </div>
+      <div class="history-item">
+        <div class="history-title">Biological age assessment</div>
+        <div class="history-meta">Yesterday · 9 messages</div>
+      </div>
+      <div class="history-item">
+        <div class="history-title">MRI body composition review</div>
+        <div class="history-meta">3 days ago · 6 messages</div>
+      </div>
+      <div class="history-item">
+        <div class="history-title">Intervention recommendations</div>
+        <div class="history-meta">1 week ago · 21 messages</div>
+      </div>
+      <div class="history-item">
+        <div class="history-title">Retinal vasculature findings</div>
+        <div class="history-meta">2 weeks ago · 5 messages</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CHAT MAIN -->
+  <main class="chat-main">
+    <div class="messages" id="messages">
+
+      <!-- EMPTY STATE (shown initially) -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">⚕</div>
+        <h2 class="empty-title">What would you like to<br><span>analyze today?</span></h2>
+        <p class="empty-sub">Ask anything about Patient CO-2847's imaging data, biomarkers, or longevity profile. Powered by SHAP-explainable AI.</p>
+        <div class="suggestions">
+          <button class="suggestion" onclick="sendSuggestion(this)">
+            <strong>Cardiovascular risk</strong>
+            What's driving this patient's cardio risk score?
+          </button>
+          <button class="suggestion" onclick="sendSuggestion(this)">
+            <strong>Biological age</strong>
+            How does their biological age compare to chronological?
+          </button>
+          <button class="suggestion" onclick="sendSuggestion(this)">
+            <strong>Key risk factors</strong>
+            What are the top 3 modifiable risk factors for this patient?
+          </button>
+          <button class="suggestion" onclick="sendSuggestion(this)">
+            <strong>Treatment plan</strong>
+            Generate a personalized intervention recommendation.
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-area">
+      <div class="input-row">
+        <button class="icon-btn" title="Attach scan">📎</button>
+        <textarea
+          class="chat-input"
+          id="chatInput"
+          placeholder="Ask about imaging findings, biomarkers, risk factors…"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <div class="input-actions">
+          <button class="icon-btn" title="Voice input">🎤</button>
+          <button class="send-btn" onclick="sendMessage()" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="input-footer">
+        <span class="input-hint">↵ Send · Shift+↵ New line · Responses are AI-generated and for clinical support only</span>
+        <span class="model-tag"><span class="model-dot"></span> XGBoost + SHAP · LLM Narrative Engine</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-tabs">
+      <div class="panel-tab active" onclick="switchTab(this, 'shap')">SHAP</div>
+      <div class="panel-tab" onclick="switchTab(this, 'vitals')">Vitals</div>
+      <div class="panel-tab" onclick="switchTab(this, 'risk')">Risk</div>
+    </div>
+
+    <!-- SHAP PANEL -->
+    <div class="panel-body" id="panel-shap">
+      <div class="shap-title">Feature Importance — Cardio Risk</div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Visceral Fat Volume</span>
+          <span class="shap-val pos">+0.42</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:84%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Agatston Score (CAC)</span>
+          <span class="shap-val pos">+0.38</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:76%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Skeletal Muscle Index</span>
+          <span class="shap-val neg">−0.29</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar neg" style="width:58%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Lp(a) Blood Marker</span>
+          <span class="shap-val pos">+0.25</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:50%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Retinal Vessel Caliber</span>
+          <span class="shap-val pos">+0.18</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:36%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Aortic Diameter</span>
+          <span class="shap-val pos">+0.14</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:28%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Liver Volume</span>
+          <span class="shap-val neg">−0.11</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar neg" style="width:22%"></div></div>
+      </div>
+
+      <div class="shap-row">
+        <div class="shap-label">
+          <span>Subcutaneous Fat</span>
+          <span class="shap-val pos">+0.09</span>
+        </div>
+        <div class="shap-bar-track"><div class="shap-bar pos" style="width:18%"></div></div>
+      </div>
+
+      <div style="margin-top:16px; padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">
+        <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted);margin-bottom:5px;">NARRATIVE ENGINE</div>
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.55;">
+          SHAP values → structured prompt → LLM → personalized health narrative
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <span style="font-family:var(--font-mono);font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);color:var(--teal);">JSON payload ✓</span>
+          <span style="font-family:var(--font-mono);font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(56,217,245,0.08);border:1px solid rgba(56,217,245,0.2);color:var(--cyan);">Frontend ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VITALS PANEL -->
+    <div class="panel-body" id="panel-vitals" style="display:none;">
+      <div class="bioage-card">
+        <div class="bioage-label">Biological Age</div>
+        <div>
+          <span class="bioage-val">47</span>
+          <span class="bioage-unit">yrs</span>
+        </div>
+        <div class="bioage-compare">vs chronological <strong>52 yrs</strong> · −5 yrs younger</div>
+      </div>
+
+      <div class="vitals-grid">
+        <div class="vital-card">
+          <div class="vital-label">Cardio Age</div>
+          <div class="vital-value" style="color:var(--amber);">54<span class="vital-unit">yr</span></div>
+          <div class="vital-delta up">↑ +2 yrs older</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Muscle Age</div>
+          <div class="vital-value" style="color:var(--teal);">45<span class="vital-unit">yr</span></div>
+          <div class="vital-delta down">↓ −7 yrs younger</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Liver Age</div>
+          <div class="vital-value" style="color:var(--cyan);">49<span class="vital-unit">yr</span></div>
+          <div class="vital-delta neutral">→ −3 yrs</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">CAC Score</div>
+          <div class="vital-value" style="color:var(--red);">284<span class="vital-unit">Ag</span></div>
+          <div class="vital-delta up">↑ High risk</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Visceral Fat</div>
+          <div class="vital-value" style="color:var(--amber);">2.4<span class="vital-unit">L</span></div>
+          <div class="vital-delta up">↑ Elevated</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label">Muscle Index</div>
+          <div class="vital-value" style="color:var(--teal);">9.8<span class="vital-unit">m²</span></div>
+          <div class="vital-delta down">↓ Normal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RISK PANEL -->
+    <div class="panel-body" id="panel-risk" style="display:none;">
+      <div class="risk-section">
+        <div class="risk-label">10-Year Risk Profile</div>
+
+        <div class="risk-row">
+          <span class="risk-name">Cardiovascular</span>
+          <div class="risk-track">
+            <div class="risk-fill" style="width:68%;background:linear-gradient(90deg,var(--amber),var(--red));"></div>
+          </div>
+          <span class="risk-pct" style="color:var(--amber);">68%</span>
+        </div>
+
+        <div class="risk-row">
+          <span class="risk-name">Metabolic Synd.</span>
+          <div class="risk-track">
+            <div class="risk-fill" style="width:52%;background:linear-gradient(90deg,#ff8c42,var(--amber));"></div>
+          </div>
+          <span class="risk-pct" style="color:var(--amber);">52%</span>
+        </div>
+
+        <div class="risk-row">
+          <span class="risk-name">Type 2 Diabetes</span>
+          <div class="risk-track">
+            <div class="risk-fill" style="width:34%;background:linear-gradient(90deg,var(--teal),var(--cyan));"></div>
+          </div>
+          <span class="risk-pct" style="color:var(--teal);">34%</span>
+        </div>
+
+        <div class="risk-row">
+          <span class="risk-name">Osteoporosis</span>
+          <div class="risk-track">
+            <div class="risk-fill" style="width:22%;background:linear-gradient(90deg,var(--teal),var(--cyan));"></div>
+          </div>
+          <span class="risk-pct" style="color:var(--teal);">22%</span>
+        </div>
+
+        <div class="risk-row">
+          <span class="risk-name">Cognitive Decl.</span>
+          <div class="risk-track">
+            <div class="risk-fill" style="width:18%;background:linear-gradient(90deg,var(--teal),var(--cyan));"></div>
+          </div>
+          <span class="risk-pct" style="color:var(--teal);">18%</span>
+        </div>
+      </div>
+
+      <div style="padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">Intervention Priority</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:var(--red);font-size:10px;">●</span>
+            <span style="color:var(--white);">Statin therapy evaluation</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:var(--red);font-size:10px;">●</span>
+            <span style="color:var(--white);">Visceral fat reduction program</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:var(--amber);font-size:10px;">●</span>
+            <span style="color:var(--white);">Resistance training protocol</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:var(--amber);font-size:10px;">●</span>
+            <span style="color:var(--white);">Mediterranean diet optimization</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:var(--teal);font-size:10px;">●</span>
+            <span style="color:var(--white);">Annual CAC rescan (12 mo)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+// ── PANEL MANAGEMENT ──────────────────────────────────────────────────────
+function switchTab(el, panel) {
+  document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.panel-body').forEach(p => p.style.display = 'none');
+  document.getElementById('panel-' + panel).style.display = 'block';
+}
+
+function togglePanel(panel) {
+  const tabs = document.querySelectorAll('.panel-tab');
+  const bodies = document.querySelectorAll('.panel-body');
+  tabs.forEach(t => {
+    if (t.textContent.toLowerCase() === panel) {
+      t.click();
+    }
+  });
+}
+
+// ── CHAT ENGINE ───────────────────────────────────────────────────────────
+const responses = {
+  cardio: {
+    text: `Based on the SHAP analysis of Patient CO-2847's imaging and biomarkers, the cardiovascular risk score is <strong>68th percentile</strong> — elevated, with two dominant drivers:
+
+<p>Visceral fat volume (SHAP +0.42) and Agatston score of 284 (SHAP +0.38) are the primary contributors. Combined, they account for ~62% of the model's risk attribution for this patient.</p>
+
+<p>The skeletal muscle index is a protective factor (SHAP −0.29), partially offsetting the risk — indicating the patient's muscular health is working in their favor.</p>`,
+    chips: [
+      { label: 'CAC: 284 Agatston', cls: 'red' },
+      { label: 'Visceral fat ↑ elevated', cls: 'amber' },
+      { label: 'Muscle index ✓ normal', cls: 'green' },
+      { label: 'Lp(a) ↑ high', cls: 'red' },
+    ]
+  },
+  bioage: {
+    text: `Patient CO-2847's composite biological age is <strong>47 years</strong> — 5 years younger than their chronological age of 52. However, the organ-specific clocks tell a more nuanced story:
+
+<p>Cardiovascular age: <strong>54 years</strong> — 2 years older than chronological age, driven by the elevated CAC score and aortic diameter.</p>
+
+<p>Musculoskeletal age: <strong>45 years</strong> — an excellent 7 years younger, reflecting strong skeletal muscle preservation. This is a key longevity advantage.</p>
+
+<p>The composite score masks the cardiovascular risk — the patient should not interpret the overall biological age as a clean bill of health.</p>`,
+    chips: [
+      { label: 'Bio age: 47 yrs', cls: 'green' },
+      { label: 'Cardio age: 54 yrs ↑', cls: 'red' },
+      { label: 'MSK age: 45 yrs ↓', cls: 'green' },
+    ]
+  },
+  risk: {
+    text: `The top 3 modifiable risk factors for Patient CO-2847, ranked by SHAP attribution and clinical impact:
+
+<p><strong>1. Visceral fat volume</strong> (SHAP +0.42) — Directly drives cardiovascular and metabolic risk. Target: reduce by 15–20% through caloric deficit and resistance training. Most impactful single intervention available.</p>
+
+<p><strong>2. CAC progression</strong> — Agatston of 284 indicates established coronary calcification. While not directly reversible, statin therapy and lifestyle modifications can slow progression significantly.</p>
+
+<p><strong>3. Lp(a) elevation</strong> (SHAP +0.25) — Largely genetic, but monitoring and PCSK9 inhibitor eligibility should be evaluated given the existing CAC burden.</p>`,
+    chips: [
+      { label: '3 modifiable factors', cls: 'amber' },
+      { label: 'Statin: evaluate', cls: 'red' },
+      { label: 'Exercise Rx ✓', cls: 'green' },
+    ]
+  },
+  treatment: {
+    text: `Personalized intervention plan for Patient CO-2847, generated from risk profile and SHAP feature weights:
+
+<p><strong>Priority 1 (Immediate):</strong> Cardiovascular risk management — refer for statin therapy evaluation given CAC of 284 + Lp(a) elevation. Target LDL < 70 mg/dL.</p>
+
+<p><strong>Priority 2 (Weeks 1–8):</strong> Structured exercise — 3× weekly resistance training to leverage the existing muscle index advantage, combined with 150 min/week zone 2 cardio to target visceral fat.</p>
+
+<p><strong>Priority 3 (Ongoing):</strong> Mediterranean dietary pattern with caloric monitoring. Annual CAC rescan in 12 months to assess progression rate.</p>`,
+    chips: [
+      { label: 'Statin Rx: evaluate', cls: 'red' },
+      { label: 'Exercise protocol ready', cls: 'green' },
+      { label: 'Diet plan generated', cls: 'cyan' },
+      { label: 'Rescan: 12 months', cls: 'amber' },
+    ]
+  }
+};
+
+function classify(text) {
+  text = text.toLowerCase();
+  if (text.includes('cardio') || text.includes('heart') || text.includes('cac') || text.includes('driving')) return 'cardio';
+  if (text.includes('bio') || text.includes('age') || text.includes('biological')) return 'bioage';
+  if (text.includes('risk') || text.includes('factor') || text.includes('modif')) return 'risk';
+  if (text.includes('treat') || text.includes('interven') || text.includes('recommend') || text.includes('plan')) return 'treatment';
+  return 'cardio';
+}
+
+let isTyping = false;
+let msgCount = 0;
+
+function hideEmpty() {
+  const es = document.getElementById('emptyState');
+  if (es) es.remove();
+}
+
+function addMessage(role, html, chips = []) {
+  hideEmpty();
+  const messages = document.getElementById('messages');
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  msg.style.animationDelay = '0ms';
+
+  const initial = role === 'ai' ? 'AI' : 'P';
+  const chipHtml = chips.length ? `<div class="metric-chips">${chips.map(c => `<div class="metric-chip ${c.cls}"><div class="dot"></div>${c.label}</div>`).join('')}</div>` : '';
+
+  msg.innerHTML = `
+    <div class="avatar ${role}">${initial}</div>
+    <div class="bubble"><p>${html}</p>${chipHtml}</div>
+  `;
+  messages.appendChild(msg);
+  messages.scrollTop = messages.scrollHeight;
+  msgCount++;
+}
+
+function showTyping() {
+  hideEmpty();
+  const messages = document.getElementById('messages');
+  const t = document.createElement('div');
+  t.className = 'msg ai';
+  t.id = 'typing-indicator';
+  t.innerHTML = `
+    <div class="avatar ai">AI</div>
+    <div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>
+  `;
+  messages.appendChild(t);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  addMessage('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+
+  isTyping = true;
+  showTyping();
+
+  const delay = 900 + Math.random() * 600;
+  setTimeout(() => {
+    removeTyping();
+    const key = classify(text);
+    const resp = responses[key];
+    addMessage('ai', resp.text, resp.chips);
+    isTyping = false;
+  }, delay);
+}
+
+function sendSuggestion(btn) {
+  const full = btn.querySelector('strong').textContent + ' — ' + btn.textContent.replace(btn.querySelector('strong').textContent, '').trim();
+  document.getElementById('chatInput').value = btn.querySelector('strong').textContent;
+  sendMessage();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+}
+
+function newChat() {
+  const messages = document.getElementById('messages');
+  messages.innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">⚕</div>
+      <h2 class="empty-title">What would you like to<br><span>analyze today?</span></h2>
+      <p class="empty-sub">Ask anything about Patient CO-2847's imaging data, biomarkers, or longevity profile. Powered by SHAP-explainable AI.</p>
+      <div class="suggestions">
+        <button class="suggestion" onclick="sendSuggestion(this)">
+          <strong>Cardiovascular risk</strong>
+          What's driving this patient's cardio risk score?
+        </button>
+        <button class="suggestion" onclick="sendSuggestion(this)">
+          <strong>Biological age</strong>
+          How does their biological age compare to chronological?
+        </button>
+        <button class="suggestion" onclick="sendSuggestion(this)">
+          <strong>Key risk factors</strong>
+          What are the top 3 modifiable risk factors for this patient?
+        </button>
+        <button class="suggestion" onclick="sendSuggestion(this)">
+          <strong>Treatment plan</strong>
+          Generate a personalized intervention recommendation.
+        </button>
+      </div>
+    </div>
+  `;
+  msgCount = 0;
+}
+</script>
+</body>
+</html>
